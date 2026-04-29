@@ -372,7 +372,7 @@ Firestore
 
 ## 🎬 Video Demo
 
-> 📹 **Link video demo:** `<link_video_demo>`
+> 📹 **Link video demo:** `https://drive.google.com/drive/folders/1uhN9zN65hQXyfGDI2FNbmCv0yHuc9Yxj?usp=sharing`
 
 ---
 
