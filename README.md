@@ -175,7 +175,7 @@ LAB2_API_FIREBASE/
 ### Bước 1: Clone dự án
 
 ```bash
-git clone https://github.com/<your-username>/LAB2_API_FIREBASE.git
+git clone https://github.com/DungLe939/LAB2_API_FIREBASE.git
 cd LAB2_API_FIREBASE
 ```
 
