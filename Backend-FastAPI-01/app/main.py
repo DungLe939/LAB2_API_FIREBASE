@@ -27,6 +27,10 @@ app.include_router(auth_router)
 app.include_router(todos_router)
 app.include_router(chat_router)
 
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to TodoFlow API", "version": "1.0.0", "status": "running"}
+
 @app.get("/health")
 def health():
     return {"status": "ok"}

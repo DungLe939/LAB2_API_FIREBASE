@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import axios from '../../middleware/axios.middleware';
+import { auth } from '../../services/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 import '../../styles/chat.css';
 
 const AIChatBubble = () => {
@@ -9,25 +11,37 @@ const AIChatBubble = () => {
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
     const messagesEndRef = useRef(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     };
 
-    // Tải lịch sử chat khi component mount
-    useEffect(() => {
-        const fetchHistory = async () => {
-            try {
-                const response = await axios.get('/api/chat/history');
-                if (response.history && response.history.length > 0) {
-                    setMessages(response.history);
-                }
-            } catch (error) {
-                console.error('Failed to fetch chat history:', error);
+    // Định nghĩa hàm tải lịch sử trước khi sử dụng
+    async function fetchHistory() {
+        try {
+            const response = await axios.get('/api/chat/history');
+            const historyData = response?.data?.history || response?.history;
+            if (Array.isArray(historyData) && historyData.length > 0) {
+                setMessages(historyData);
             }
-        };
-        fetchHistory();
+        } catch (error) {
+            console.error('Failed to fetch chat history:', error);
+        }
+    }
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (user) {
+                setIsLoggedIn(true);
+                fetchHistory();
+            } else {
+                setIsLoggedIn(false);
+                setMessages([{ role: 'ai', content: 'Xin chào! Tôi là trợ lý AI của TodoFlow. Tôi có thể giúp gì cho bạn?' }]);
+            }
+        });
+        return () => unsubscribe();
     }, []);
 
     useEffect(() => {
@@ -44,11 +58,11 @@ const AIChatBubble = () => {
 
         try {
             const response = await axios.post('/api/chat', { message: input });
+            const aiMessage = response?.data?.response || response?.response;
             
-            // Axios middleware của bạn đã trả về data trực tiếp
-            const aiMessage = response.response || response.data?.response;
-            
-            setMessages(prev => [...prev, { role: 'ai', content: aiMessage }]);
+            if (aiMessage) {
+                setMessages(prev => [...prev, { role: 'ai', content: aiMessage }]);
+            }
         } catch (error) {
             console.error('Chat error:', error);
             setMessages(prev => [...prev, { role: 'ai', content: 'Xin lỗi, tôi đang gặp trục trặc kỹ thuật. Vui lòng thử lại sau!' }]);
@@ -57,6 +71,7 @@ const AIChatBubble = () => {
         }
     };
 
+    if (!isLoggedIn) return null;
 
     return (
         <div className="chat-bubble-container">

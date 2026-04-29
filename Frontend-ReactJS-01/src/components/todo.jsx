@@ -34,10 +34,18 @@ const TodoComponent = () => {
         }
     };
 
+    const handleUpdateTodo = async (id, name) => {
+        const updated = await updateTodo(id, { name });
+        if (updated) {
+            updateData((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        }
+    };
+
     const handleDeleteTodo = async (id) => {
         await deleteTodo(id);
         updateData((prev) => prev.filter((item) => item.id !== id));
     };
+
     return (
         <div className="todo-page-bg flex flex-col items-center pt-20 pb-32 px-4 transition-colors duration-500">
             {/* Todo List */}
@@ -49,7 +57,12 @@ const TodoComponent = () => {
 
             <TodoNew onAddTodo={handleAddTodo} />
 
-            <TodoShow onDeleteTodo={handleDeleteTodo} onToggleTodo={handleToggleTodo} data={data} />
+            <TodoShow 
+                onDeleteTodo={handleDeleteTodo} 
+                onToggleTodo={handleToggleTodo} 
+                onUpdateTodo={handleUpdateTodo}
+                data={data} 
+            />
         </div>
     );
 }
